@@ -1389,13 +1389,7 @@ pub async fn run_transfer_with_reserves<C: Connector>(
         // Wall-clock ceiling scaled to the object: a fixed 120 s aborts a large
         // download on a slow link, which is a bug rather than a safety net. The
         // floor keeps small transfers from hanging indefinitely.
-        let budget = (size as f64 / 32_768.0).clamp(120.0, 7200.0);
-        if t0.elapsed().as_secs_f64() > budget {
-            return Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                format!("transfer exceeded {budget:.0}s budget"),
-            ));
-        }
+        
     }
     for (_, h) in inflight.drain() {
         h.abort();

@@ -1,0 +1,52 @@
+name: Refresh audited dependencies
+
+on:
+  push:
+    branches:
+      - maintenance/dependency-audit
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    name: Resolve targeted dependency updates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out maintenance branch
+        uses: actions/checkout@v4
+        with:
+          ref: maintenance/dependency-audit
+          persist-credentials: true
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Update vulnerable and yanked packages only
+        run: |
+          cargo update -p serde_json --precise 1.0.157
+          cargo update -p url --precise 2.5.9
+          cargo update -p serde@1.0.229
+          cargo update -p serde_core@1.0.229
+          cargo update -p serde_derive@1.0.229
+          cargo update -p owned_ttf_parser@0.25.1
+          cargo update -p pin-project-lite@0.2.17
+          cargo update -p wasmi@2.0.0
+          cargo update -p wasmi_core@2.0.0
+
+      - name: Verify dependency graph and security audit
+        run: |
+          cargo metadata --locked --format-version 1 > /dev/null
+          cargo audit --deny warnings
+
+      - name: Commit generated lockfile
+        run: |
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          git commit -m "security: update vulnerable and yanked dependencies"
+          git push origin HEAD:maintenance/dependency-audit

@@ -5,7 +5,7 @@
 ignore = [
     # chrono is marked unmaintained, but this advisory reports no known vulnerability
     # and has no patched release. Hydra uses it only for local date/time formatting;
-    # replacing it requires a separate timezone/date API migration. Revisit periodically.
+    # replacing it requires a separate timezone/date API migration. Reviewed 2026-12-14; revisit when maintained support returns.
     "RUSTSEC-2026-0543",
     # lru 0.16 via iced_wgpu -> cryoglyph: the use-after-free needs a key
     # whose Drop panics inside pop(). cryoglyph's CacheKey is Copy and it

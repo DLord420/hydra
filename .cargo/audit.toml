@@ -3,6 +3,10 @@
 # the entry once the upstream bump lands, since CI denies every warning.
 [advisories]
 ignore = [
+    # chrono is marked unmaintained, but this advisory reports no known vulnerability
+    # and has no patched release. Hydra uses it only for local date/time formatting;
+    # replacing it requires a separate timezone/date API migration. Revisit periodically.
+    "RUSTSEC-2026-0543",
     # lru 0.16 via iced_wgpu -> cryoglyph: the use-after-free needs a key
     # whose Drop panics inside pop(). cryoglyph's CacheKey is Copy and it
     # never calls pop(). Fixed in lru 0.18.2, which cryoglyph 0.1 rejects.

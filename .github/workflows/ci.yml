@@ -121,7 +121,8 @@ jobs:
           cargo update -p url --precise 2.5.9
           # Updating serde also resolves its matching serde_core and derive crates.
           cargo update -p serde@1.0.229
-          cargo update -p owned_ttf_parser@0.25.1
+          # ab_glyph 0.2.33 is the compatible release for owned_ttf_parser 0.25.3.
+          cargo update -p ab_glyph
           cargo update -p pin-project-lite@0.2.17
           # Updating wasmi also resolves its matching wasmi_core dependency.
           cargo update -p wasmi@2.0.0

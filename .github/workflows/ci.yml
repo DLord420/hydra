@@ -119,9 +119,8 @@ jobs:
         run: |
           cargo update -p serde_json --precise 1.0.157
           cargo update -p url --precise 2.5.9
+          # Updating serde also resolves its matching serde_core and derive crates.
           cargo update -p serde@1.0.229
-          cargo update -p serde_core@1.0.229
-          cargo update -p serde_derive@1.0.229
           cargo update -p owned_ttf_parser@0.25.1
           cargo update -p pin-project-lite@0.2.17
           cargo update -p wasmi@2.0.0

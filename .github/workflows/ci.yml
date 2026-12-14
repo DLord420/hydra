@@ -101,9 +101,44 @@ jobs:
     name: Security Audit
     needs: [clippy]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      # Refresh only the packages implicated by the current RustSec report.
+      # This runs on development pushes; pull requests are audited as submitted.
+      - name: Update vulnerable and yanked packages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+        run: |
+          cargo update -p serde_json --precise 1.0.157
+          cargo update -p url --precise 2.5.9
+          cargo update -p serde@1.0.229
+          cargo update -p serde_core@1.0.229
+          cargo update -p serde_derive@1.0.229
+          cargo update -p owned_ttf_parser@0.25.1
+          cargo update -p pin-project-lite@0.2.17
+          cargo update -p wasmi@2.0.0
+          cargo update -p wasmi_core@2.0.0
+
+      - name: Install Linux build dependencies (ALSA, X11)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libx11-dev libxrandr-dev \
+            libxcb1-dev libxkbcommon-dev
+
+      - name: Set up Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify resolved workspace
+        run: cargo check --locked --workspace --all-targets
 
       - name: Install cargo-audit
         uses: taiki-e/install-action@v2
@@ -114,6 +149,19 @@ jobs:
       # anything new, including unmaintained or unsound crates, fails here.
       - name: Audit Cargo.lock against the RustSec database
         run: cargo audit --deny warnings
+
+      - name: Commit generated lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+        run: |
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          git commit -m "security: update vulnerable and yanked dependencies"
+          git push origin HEAD:development
 
   test:
     name: Test

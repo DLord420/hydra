@@ -164,6 +164,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # This fork intentionally keeps upstream release tags off its own refs.
+      # The FFI compatibility test needs those historical headers, so fetch
+      # the original project's tags into this CI checkout before running it.
+      - name: Fetch upstream release tags for FFI compatibility
+        run: git fetch --no-tags https://github.com/ja7ad/hydra.git '+refs/tags/*:refs/tags/*'
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 

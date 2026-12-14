@@ -1386,10 +1386,6 @@ pub async fn run_transfer_with_reserves<C: Connector>(
             ));
         }
 
-        // Wall-clock ceiling scaled to the object: a fixed 120 s aborts a large
-        // download on a slow link, which is a bug rather than a safety net. The
-        // floor keeps small transfers from hanging indefinitely.
-
     }
     for (_, h) in inflight.drain() {
         h.abort();

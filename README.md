@@ -1,3 +1,9 @@
+> **Maintained fork — branch status**
+>
+> This repository maintains the Hydra **1.2.x desktop application line**. Active maintenance and development take place on **`main`**, which is the default branch. The **`development`** branch is retained as a reference and currently points to the same commit as `main`; new work should target `main`. The **`baseline/pre-maintenance`** branch preserves the original `main` state from before this branch reorganization. The separate **`maintenance/dependency-audit`** branch is also retained.
+>
+> This is a maintenance fork; the branch transition does not itself represent a new release. See [Releases](https://github.com/DLord420/hydra/releases) for published builds.
+
 <p align="center">
   <img src="docs/logo.png" alt="HYDRA Logo" width="180">
 </p>
